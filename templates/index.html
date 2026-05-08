@@ -1,0 +1,1140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Customer Marketing Intelligence App</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <style>
+        :root {
+            color-scheme: dark;
+            --bg: #070b12;
+            --bg-elevated: rgba(13, 20, 32, 0.88);
+            --bg-panel: rgba(16, 25, 39, 0.78);
+            --bg-field: rgba(3, 8, 18, 0.88);
+            --bg-field-hover: rgba(8, 16, 30, 0.94);
+            --border: rgba(148, 163, 184, 0.16);
+            --border-strong: rgba(148, 163, 184, 0.28);
+            --text: #f8fafc;
+            --text-soft: #dbeafe;
+            --text-muted: #94a3b8;
+            --text-faint: #64748b;
+            --blue: #38bdf8;
+            --blue-soft: rgba(56, 189, 248, 0.13);
+            --green: #34d399;
+            --green-soft: rgba(52, 211, 153, 0.13);
+            --yellow: #fbbf24;
+            --red: #f87171;
+            --shadow: 0 24px 70px rgba(0, 0, 0, 0.34);
+            --radius-lg: 24px;
+            --radius-md: 18px;
+            --radius-sm: 14px;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background:
+                linear-gradient(135deg, rgba(6, 182, 212, 0.13), transparent 32%),
+                linear-gradient(235deg, rgba(34, 197, 94, 0.11), transparent 34%),
+                linear-gradient(180deg, #09111f 0%, var(--bg) 48%, #05070d 100%);
+            color: var(--text);
+            font-family: Arial, Helvetica, sans-serif;
+            letter-spacing: 0;
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            background-image:
+                linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+            background-size: 72px 72px;
+            mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.55), transparent 62%);
+        }
+
+        .page {
+            position: relative;
+            width: min(1180px, calc(100% - 32px));
+            margin: 0 auto;
+            padding: 32px 0 42px;
+        }
+
+        .hero {
+            display: grid;
+            grid-template-columns: minmax(0, 1.3fr) minmax(280px, 0.7fr);
+            gap: 22px;
+            align-items: stretch;
+            margin-bottom: 22px;
+        }
+
+        .hero-main,
+        .hero-side,
+        .card,
+        .result-shell,
+        .error-card {
+            border: 1px solid var(--border);
+            background: linear-gradient(180deg, rgba(15, 23, 42, 0.94), rgba(9, 14, 24, 0.88));
+            box-shadow: var(--shadow);
+            backdrop-filter: blur(18px);
+        }
+
+        .hero-main {
+            border-radius: var(--radius-lg);
+            padding: 34px;
+            overflow: hidden;
+        }
+
+        .eyebrow {
+            display: inline-flex;
+            width: fit-content;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 18px;
+            padding: 8px 11px;
+            border: 1px solid rgba(56, 189, 248, 0.28);
+            border-radius: 999px;
+            background: rgba(56, 189, 248, 0.09);
+            color: #bae6fd;
+            font-size: 12px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+        }
+
+        .status-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 999px;
+            background: var(--green);
+            box-shadow: 0 0 18px rgba(52, 211, 153, 0.85);
+        }
+
+        h1,
+        h2,
+        h3,
+        p {
+            margin-top: 0;
+        }
+
+        h1 {
+            max-width: 780px;
+            margin-bottom: 14px;
+            color: #ffffff;
+            font-size: clamp(34px, 5vw, 62px);
+            line-height: 1;
+            letter-spacing: 0;
+        }
+
+        .hero-copy {
+            max-width: 740px;
+            margin-bottom: 16px;
+            color: var(--text-soft);
+            font-size: 17px;
+            line-height: 1.7;
+        }
+
+        .hero-note {
+            max-width: 760px;
+            margin-bottom: 0;
+            color: var(--text-muted);
+            font-size: 14px;
+            line-height: 1.65;
+        }
+
+        .badge-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 24px;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            min-height: 34px;
+            padding: 8px 12px;
+            border: 1px solid rgba(148, 163, 184, 0.18);
+            border-radius: 999px;
+            background: rgba(2, 6, 23, 0.48);
+            color: #e0f2fe;
+            font-size: 12px;
+            font-weight: 800;
+            white-space: nowrap;
+        }
+
+        .hero-side {
+            display: grid;
+            align-content: space-between;
+            gap: 18px;
+            border-radius: var(--radius-lg);
+            padding: 24px;
+        }
+
+        .snapshot-label {
+            margin-bottom: 10px;
+            color: var(--text-muted);
+            font-size: 12px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+        }
+
+        .snapshot-title {
+            margin-bottom: 8px;
+            font-size: 22px;
+            line-height: 1.18;
+        }
+
+        .snapshot-text {
+            margin-bottom: 0;
+            color: var(--text-muted);
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .mini-metrics {
+            display: grid;
+            gap: 10px;
+        }
+
+        .mini-metric {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            padding: 12px;
+            border: 1px solid rgba(148, 163, 184, 0.13);
+            border-radius: var(--radius-sm);
+            background: rgba(2, 6, 23, 0.34);
+        }
+
+        .mini-metric span:first-child {
+            color: var(--text-muted);
+            font-size: 12px;
+        }
+
+        .mini-metric span:last-child {
+            color: #d1fae5;
+            font-size: 12px;
+            font-weight: 900;
+        }
+
+        .error-card {
+            margin-bottom: 22px;
+            border-color: rgba(248, 113, 113, 0.38);
+            border-radius: var(--radius-lg);
+            padding: 22px 24px;
+            background:
+                linear-gradient(135deg, rgba(127, 29, 29, 0.58), rgba(15, 23, 42, 0.9));
+        }
+
+        .error-card h2 {
+            margin-bottom: 8px;
+            color: #fecaca;
+        }
+
+        .error-card p {
+            margin-bottom: 0;
+            color: #fee2e2;
+            line-height: 1.6;
+        }
+
+        .result-shell {
+            margin-bottom: 22px;
+            border-color: rgba(52, 211, 153, 0.26);
+            border-radius: var(--radius-lg);
+            padding: 24px;
+            background:
+                linear-gradient(135deg, rgba(14, 165, 233, 0.15), transparent 34%),
+                linear-gradient(225deg, rgba(52, 211, 153, 0.18), transparent 36%),
+                rgba(8, 13, 23, 0.92);
+        }
+
+        .result-header {
+            display: flex;
+            justify-content: space-between;
+            gap: 22px;
+            align-items: flex-start;
+            margin-bottom: 20px;
+        }
+
+        .result-header h2 {
+            margin-bottom: 8px;
+            font-size: 24px;
+            letter-spacing: 0;
+        }
+
+        .result-header p {
+            margin-bottom: 0;
+            color: var(--text-muted);
+            font-size: 13px;
+            line-height: 1.55;
+        }
+
+        .probability-panel {
+            min-width: 280px;
+            padding: 18px;
+            border: 1px solid rgba(56, 189, 248, 0.22);
+            border-radius: var(--radius-md);
+            background: rgba(2, 6, 23, 0.48);
+        }
+
+        .metric-label {
+            margin-bottom: 8px;
+            color: #bae6fd;
+            font-size: 12px;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+        }
+
+        .probability-value {
+            margin-bottom: 12px;
+            color: #ffffff;
+            font-size: 52px;
+            font-weight: 900;
+            line-height: 1;
+            letter-spacing: 0;
+        }
+
+        .progress-track {
+            width: 100%;
+            height: 12px;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 999px;
+            background: rgba(15, 23, 42, 0.95);
+        }
+
+        .progress-fill {
+            height: 100%;
+            border-radius: inherit;
+            background: linear-gradient(90deg, var(--blue), var(--green));
+            box-shadow: 0 0 20px rgba(52, 211, 153, 0.38);
+        }
+
+        .threshold {
+            margin-top: 9px;
+            margin-bottom: 0;
+            color: var(--text-muted);
+            font-size: 12px;
+        }
+
+        .result-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 14px;
+        }
+
+        .result-card {
+            min-height: 150px;
+            padding: 18px;
+            border: 1px solid rgba(148, 163, 184, 0.15);
+            border-radius: var(--radius-md);
+            background: rgba(2, 6, 23, 0.36);
+        }
+
+        .result-card h3 {
+            margin-bottom: 12px;
+            color: var(--text-muted);
+            font-size: 12px;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+        }
+
+        .result-value {
+            margin-bottom: 8px;
+            color: #ffffff;
+            font-size: 22px;
+            font-weight: 900;
+            line-height: 1.2;
+        }
+
+        .result-meta,
+        .result-card p {
+            margin-bottom: 0;
+            color: var(--text-muted);
+            font-size: 13px;
+            line-height: 1.55;
+        }
+
+        .signal-list {
+            display: grid;
+            gap: 9px;
+        }
+
+        .signal {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            color: var(--text-muted);
+            font-size: 13px;
+        }
+
+        .signal strong {
+            color: var(--text-soft);
+            font-weight: 800;
+        }
+
+        .recommendation-card {
+            grid-column: span 2;
+        }
+
+        .recommendation-card p {
+            color: var(--text-soft);
+        }
+
+        .card {
+            margin-bottom: 18px;
+            border-radius: var(--radius-lg);
+            padding: 24px;
+        }
+
+        .section-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 18px;
+            margin-bottom: 20px;
+            padding-bottom: 18px;
+            border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+        }
+
+        .section-kicker {
+            margin-bottom: 8px;
+            color: var(--green);
+            font-size: 12px;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+        }
+
+        h2 {
+            margin-bottom: 7px;
+            color: #ffffff;
+            font-size: 24px;
+            line-height: 1.2;
+            letter-spacing: 0;
+        }
+
+        .section-description {
+            max-width: 680px;
+            margin-bottom: 0;
+            color: var(--text-muted);
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .section-count {
+            flex: 0 0 auto;
+            padding: 8px 10px;
+            border: 1px solid rgba(56, 189, 248, 0.19);
+            border-radius: 999px;
+            background: var(--blue-soft);
+            color: #bae6fd;
+            font-size: 12px;
+            font-weight: 800;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 16px;
+        }
+
+        .field {
+            min-width: 0;
+            padding: 14px;
+            border: 1px solid rgba(148, 163, 184, 0.11);
+            border-radius: var(--radius-md);
+            background: rgba(2, 6, 23, 0.22);
+        }
+
+        label {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 9px;
+            color: #e5f2ff;
+            font-size: 13px;
+            font-weight: 800;
+            line-height: 1.35;
+        }
+
+        .default-chip {
+            flex: 0 0 auto;
+            max-width: 48%;
+            padding: 4px 8px;
+            border: 1px solid rgba(52, 211, 153, 0.17);
+            border-radius: 999px;
+            background: var(--green-soft);
+            color: #bbf7d0;
+            font-size: 11px;
+            font-weight: 800;
+            line-height: 1.2;
+            text-align: right;
+            white-space: normal;
+        }
+
+        input,
+        select {
+            width: 100%;
+            min-height: 46px;
+            padding: 12px 13px;
+            border: 1px solid var(--border-strong);
+            border-radius: var(--radius-sm);
+            outline: none;
+            background: var(--bg-field);
+            color: var(--text);
+            font: inherit;
+            font-size: 14px;
+            transition:
+                border-color 0.18s ease,
+                background 0.18s ease,
+                box-shadow 0.18s ease,
+                transform 0.18s ease;
+        }
+
+        input:hover,
+        select:hover {
+            border-color: rgba(148, 163, 184, 0.42);
+            background: var(--bg-field-hover);
+        }
+
+        input:focus,
+        select:focus {
+            border-color: var(--blue);
+            background: rgba(3, 8, 18, 0.98);
+            box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.13);
+        }
+
+        input::placeholder {
+            color: var(--text-faint);
+        }
+
+        select {
+            cursor: pointer;
+        }
+
+        select option {
+            background: #08111f;
+            color: #e5e7eb;
+        }
+
+        .button-row {
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+            gap: 14px;
+            flex-wrap: wrap;
+            margin-top: 22px;
+            padding-top: 22px;
+            border-top: 1px solid rgba(148, 163, 184, 0.12);
+        }
+
+        button {
+            min-height: 50px;
+            padding: 14px 24px;
+            border: 0;
+            border-radius: 999px;
+            background:
+                linear-gradient(135deg, rgba(255, 255, 255, 0.18), transparent 34%),
+                linear-gradient(135deg, var(--blue), var(--green));
+            color: #03121b;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 900;
+            box-shadow: 0 18px 36px rgba(34, 211, 238, 0.18);
+            transition:
+                transform 0.18s ease,
+                box-shadow 0.18s ease,
+                filter 0.18s ease;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            filter: saturate(1.08);
+            box-shadow: 0 22px 44px rgba(52, 211, 153, 0.2);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .reset-link {
+            display: inline-flex;
+            min-height: 42px;
+            align-items: center;
+            padding: 10px 14px;
+            border: 1px solid rgba(148, 163, 184, 0.18);
+            border-radius: 999px;
+            background: rgba(2, 6, 23, 0.3);
+            color: #bfdbfe;
+            font-size: 14px;
+            font-weight: 800;
+            text-decoration: none;
+            transition:
+                border-color 0.18s ease,
+                background 0.18s ease,
+                color 0.18s ease;
+        }
+
+        .reset-link:hover {
+            border-color: rgba(56, 189, 248, 0.42);
+            background: rgba(56, 189, 248, 0.11);
+            color: #ffffff;
+        }
+
+        .footer-note {
+            padding: 14px 0 0;
+            color: var(--text-faint);
+            font-size: 12px;
+            line-height: 1.5;
+            text-align: center;
+        }
+
+        @media (max-width: 1040px) {
+            .hero {
+                grid-template-columns: 1fr;
+            }
+
+            .hero-side {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .result-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 780px) {
+            .page {
+                width: min(100% - 24px, 1180px);
+                padding-top: 18px;
+            }
+
+            .hero-main,
+            .hero-side,
+            .card,
+            .result-shell,
+            .error-card {
+                border-radius: 20px;
+            }
+
+            .hero-main,
+            .card,
+            .result-shell {
+                padding: 20px;
+            }
+
+            .hero-side,
+            .hero-side,
+            .grid,
+            .result-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .result-header,
+            .section-head {
+                display: block;
+            }
+
+            .section-count {
+                display: inline-flex;
+                margin-top: 12px;
+            }
+
+            .probability-panel {
+                min-width: 0;
+                margin-top: 16px;
+            }
+
+            .probability-value {
+                font-size: 44px;
+            }
+
+            .recommendation-card {
+                grid-column: auto;
+            }
+
+            label {
+                display: grid;
+                gap: 7px;
+            }
+
+            .default-chip {
+                max-width: 100%;
+                width: fit-content;
+                text-align: left;
+            }
+        }
+
+        @media (max-width: 440px) {
+            .page {
+                width: min(100% - 18px, 1180px);
+            }
+
+            h1 {
+                font-size: 34px;
+            }
+
+            .hero-copy {
+                font-size: 15px;
+            }
+
+            .badge {
+                width: 100%;
+                justify-content: center;
+                white-space: normal;
+                text-align: center;
+            }
+
+            .field {
+                padding: 12px;
+            }
+
+            .button-row {
+                align-items: stretch;
+            }
+
+            button,
+            .reset-link {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+
+<body>
+<main class="page">
+    <section class="hero">
+        <div class="hero-main">
+            <div class="eyebrow"><span class="status-dot"></span> ML Marketing Dashboard</div>
+
+            <h1>Customer Marketing Intelligence App</h1>
+
+            <p class="hero-copy">
+                Predict customer segment, campaign response probability, and recommended marketing action from customer
+                profile, purchase, and campaign history signals.
+            </p>
+
+            <p class="hero-note">
+                For numeric fields, leave the box empty if unknown. For dropdown fields, choose
+                <strong>Unknown / Use default</strong>. Empty or unknown inputs will be filled with neutral
+                dataset-based defaults.
+            </p>
+
+            <div class="badge-row">
+                <span class="badge">KMeans Segmentation</span>
+                <span class="badge">Tuned Random Forest</span>
+                <span class="badge">Campaign Response Probability</span>
+                <span class="badge">Business Recommendation</span>
+            </div>
+        </div>
+
+        <aside class="hero-side" aria-label="Model summary">
+            <div>
+                <div class="snapshot-label">Analysis Flow</div>
+                <h2 class="snapshot-title">Segment, score, and recommend from one customer profile.</h2>
+                <p class="snapshot-text">
+                    Optional inputs keep the workflow fast for incomplete customer records while preserving predictable
+                    backend defaults.
+                </p>
+            </div>
+
+            <div class="mini-metrics">
+                <div class="mini-metric">
+                    <span>Missing inputs</span>
+                    <span>Defaults applied</span>
+                </div>
+                <div class="mini-metric">
+                    <span>Model output</span>
+                    <span>Probability score</span>
+                </div>
+                <div class="mini-metric">
+                    <span>Business layer</span>
+                    <span>Action guidance</span>
+                </div>
+            </div>
+        </aside>
+    </section>
+
+    {% if error %}
+    <section class="error-card">
+        <h2>Error</h2>
+        <p>{{ error }}</p>
+    </section>
+    {% endif %}
+
+    {% if result %}
+    <section class="result-shell">
+        <div class="result-header">
+            <div>
+                <div class="section-kicker">Prediction Result</div>
+                <h2>Customer intelligence summary</h2>
+                <p>Empty or unknown inputs were replaced with neutral dataset-based default values.</p>
+            </div>
+
+            <div class="probability-panel">
+                <div class="metric-label">Campaign Response Probability</div>
+                <div class="probability-value">{{ result.response_probability }}%</div>
+                <div class="progress-track">
+                    <div class="progress-fill" style="width: {{ result.response_probability }}%;"></div>
+                </div>
+                <p class="threshold">Threshold: {{ result.response_threshold }}</p>
+            </div>
+        </div>
+
+        <div class="result-grid">
+            <div class="result-card">
+                <h3>Predicted Segment</h3>
+                <div class="result-value">{{ result.segment_name }}</div>
+                <p class="result-meta">Cluster ID: {{ result.cluster_id }}</p>
+            </div>
+
+            <div class="result-card">
+                <h3>Response Prediction</h3>
+                <div class="result-value">
+                    {% if result.response_prediction == 1 %}
+                        Likely to respond
+                    {% else %}
+                        Not likely to respond
+                    {% endif %}
+                </div>
+                <p class="result-meta">Model decision based on probability and threshold.</p>
+            </div>
+
+            <div class="result-card">
+                <h3>Customer Signals</h3>
+                <div class="signal-list">
+                    <div class="signal">
+                        <span>Value Level</span>
+                        <strong>{{ result.value_level }}</strong>
+                    </div>
+                    <div class="signal">
+                        <span>Engagement Level</span>
+                        <strong>{{ result.engagement_level }}</strong>
+                    </div>
+                    <div class="signal">
+                        <span>Campaign Sensitivity</span>
+                        <strong>{{ result.campaign_sensitivity }}</strong>
+                    </div>
+                </div>
+            </div>
+
+            <div class="result-card recommendation-card">
+                <h3>Recommended Marketing Action</h3>
+                <p>{{ result.recommendation }}</p>
+            </div>
+        </div>
+    </section>
+    {% endif %}
+
+    <form method="post" action="/predict" autocomplete="off">
+        <section class="card">
+            <div class="section-head">
+                <div>
+                    <div class="section-kicker">01 Customer Profile</div>
+                    <h2>Demographics</h2>
+                    <p class="section-description">
+                        Basic customer profile information. Leave numeric fields empty if unknown.
+                    </p>
+                </div>
+                <div class="section-count">8 fields</div>
+            </div>
+
+            <div class="grid">
+                <div class="field">
+                    <label>
+                        Age
+                        <span class="default-chip">Default: 44</span>
+                    </label>
+                    <input type="number" name="age" placeholder="Unknown / Default: 44" min="18" max="100" autocomplete="off">
+                </div>
+
+                <div class="field">
+                    <label>
+                        Income
+                        <span class="default-chip">Default: 51381.5</span>
+                    </label>
+                    <input type="number" name="income" placeholder="Unknown / Default: 51381.5" min="0" step="0.01" autocomplete="off">
+                </div>
+
+                <div class="field">
+                    <label>
+                        Education
+                        <span class="default-chip">Default: Graduation</span>
+                    </label>
+                    <select name="education">
+                        <option value="">Unknown / Use default</option>
+                        <option value="Graduation">Graduation</option>
+                        <option value="PhD">PhD</option>
+                        <option value="Master">Master</option>
+                        <option value="2n Cycle">2n Cycle</option>
+                        <option value="Basic">Basic</option>
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label>
+                        Marital Status
+                        <span class="default-chip">Default: Married</span>
+                    </label>
+                    <select name="marital_status">
+                        <option value="">Unknown / Use default</option>
+                        <option value="Married">Married</option>
+                        <option value="Together">Together</option>
+                        <option value="Single">Single</option>
+                        <option value="Divorced">Divorced</option>
+                        <option value="Widow">Widow</option>
+                        <option value="Alone">Alone</option>
+                        <option value="Absurd">Absurd</option>
+                        <option value="YOLO">YOLO</option>
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label>
+                        Kids at Home
+                        <span class="default-chip">Default: 0</span>
+                    </label>
+                    <input type="number" name="kidhome" placeholder="Unknown / Default: 0" min="0" max="3" autocomplete="off">
+                </div>
+
+                <div class="field">
+                    <label>
+                        Teens at Home
+                        <span class="default-chip">Default: 0</span>
+                    </label>
+                    <input type="number" name="teenhome" placeholder="Unknown / Default: 0" min="0" max="3" autocomplete="off">
+                </div>
+
+                <div class="field">
+                    <label>
+                        Recency - Days Since Last Purchase
+                        <span class="default-chip">Default: 49</span>
+                    </label>
+                    <input type="number" name="recency" placeholder="Unknown / Default: 49" min="0" max="100" autocomplete="off">
+                </div>
+
+                <div class="field">
+                    <label>
+                        Customer Tenure Days
+                        <span class="default-chip">Default: 356</span>
+                    </label>
+                    <input type="number" name="customer_tenure_days" placeholder="Unknown / Default: 356" min="0" autocomplete="off">
+                </div>
+            </div>
+        </section>
+
+        <section class="card">
+            <div class="section-head">
+                <div>
+                    <div class="section-kicker">02 Monetary Signals</div>
+                    <h2>Product Spending</h2>
+                    <p class="section-description">
+                        Amount spent by product category. Leave numeric fields empty if unknown.
+                    </p>
+                </div>
+                <div class="section-count">6 fields</div>
+            </div>
+
+            <div class="grid">
+                <div class="field">
+                    <label>
+                        Wine Spending
+                        <span class="default-chip">Default: 173</span>
+                    </label>
+                    <input type="number" name="mnt_wines" placeholder="Unknown / Default: 173" min="0" step="0.01" autocomplete="off">
+                </div>
+
+                <div class="field">
+                    <label>
+                        Fruit Spending
+                        <span class="default-chip">Default: 8</span>
+                    </label>
+                    <input type="number" name="mnt_fruits" placeholder="Unknown / Default: 8" min="0" step="0.01" autocomplete="off">
+                </div>
+
+                <div class="field">
+                    <label>
+                        Meat Product Spending
+                        <span class="default-chip">Default: 67</span>
+                    </label>
+                    <input type="number" name="mnt_meat_products" placeholder="Unknown / Default: 67" min="0" step="0.01" autocomplete="off">
+                </div>
+
+                <div class="field">
+                    <label>
+                        Fish Product Spending
+                        <span class="default-chip">Default: 12</span>
+                    </label>
+                    <input type="number" name="mnt_fish_products" placeholder="Unknown / Default: 12" min="0" step="0.01" autocomplete="off">
+                </div>
+
+                <div class="field">
+                    <label>
+                        Sweet Product Spending
+                        <span class="default-chip">Default: 8</span>
+                    </label>
+                    <input type="number" name="mnt_sweet_products" placeholder="Unknown / Default: 8" min="0" step="0.01" autocomplete="off">
+                </div>
+
+                <div class="field">
+                    <label>
+                        Gold Product Spending
+                        <span class="default-chip">Default: 24</span>
+                    </label>
+                    <input type="number" name="mnt_gold_prods" placeholder="Unknown / Default: 24" min="0" step="0.01" autocomplete="off">
+                </div>
+            </div>
+        </section>
+
+        <section class="card">
+            <div class="section-head">
+                <div>
+                    <div class="section-kicker">03 Channel Behavior</div>
+                    <h2>Purchase Channels</h2>
+                    <p class="section-description">
+                        Purchase behavior across web, catalog, store, and monthly website visits.
+                    </p>
+                </div>
+                <div class="section-count">4 fields</div>
+            </div>
+
+            <div class="grid">
+                <div class="field">
+                    <label>
+                        Web Purchases
+                        <span class="default-chip">Default: 4</span>
+                    </label>
+                    <input type="number" name="num_web_purchases" placeholder="Unknown / Default: 4" min="0" autocomplete="off">
+                </div>
+
+                <div class="field">
+                    <label>
+                        Catalog Purchases
+                        <span class="default-chip">Default: 2</span>
+                    </label>
+                    <input type="number" name="num_catalog_purchases" placeholder="Unknown / Default: 2" min="0" autocomplete="off">
+                </div>
+
+                <div class="field">
+                    <label>
+                        Store Purchases
+                        <span class="default-chip">Default: 5</span>
+                    </label>
+                    <input type="number" name="num_store_purchases" placeholder="Unknown / Default: 5" min="0" autocomplete="off">
+                </div>
+
+                <div class="field">
+                    <label>
+                        Monthly Web Visits
+                        <span class="default-chip">Default: 6</span>
+                    </label>
+                    <input type="number" name="num_web_visits_month" placeholder="Unknown / Default: 6" min="0" autocomplete="off">
+                </div>
+            </div>
+        </section>
+
+        <section class="card">
+            <div class="section-head">
+                <div>
+                    <div class="section-kicker">04 Campaign Memory</div>
+                    <h2>Previous Campaign History</h2>
+                    <p class="section-description">
+                        If campaign history is unknown, leave it as Unknown / Use default.
+                    </p>
+                </div>
+                <div class="section-count">5 fields</div>
+            </div>
+
+            <div class="grid">
+                <div class="field">
+                    <label>
+                        Accepted Campaign 1
+                        <span class="default-chip">Default: No</span>
+                    </label>
+                    <select name="accepted_cmp1">
+                        <option value="">Unknown / Use default</option>
+                        <option value="0">No</option>
+                        <option value="1">Yes</option>
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label>
+                        Accepted Campaign 2
+                        <span class="default-chip">Default: No</span>
+                    </label>
+                    <select name="accepted_cmp2">
+                        <option value="">Unknown / Use default</option>
+                        <option value="0">No</option>
+                        <option value="1">Yes</option>
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label>
+                        Accepted Campaign 3
+                        <span class="default-chip">Default: No</span>
+                    </label>
+                    <select name="accepted_cmp3">
+                        <option value="">Unknown / Use default</option>
+                        <option value="0">No</option>
+                        <option value="1">Yes</option>
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label>
+                        Accepted Campaign 4
+                        <span class="default-chip">Default: No</span>
+                    </label>
+                    <select name="accepted_cmp4">
+                        <option value="">Unknown / Use default</option>
+                        <option value="0">No</option>
+                        <option value="1">Yes</option>
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label>
+                        Accepted Campaign 5
+                        <span class="default-chip">Default: No</span>
+                    </label>
+                    <select name="accepted_cmp5">
+                        <option value="">Unknown / Use default</option>
+                        <option value="0">No</option>
+                        <option value="1">Yes</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="button-row">
+                <button type="submit">Analyze Customer</button>
+                <a href="/" class="reset-link">Reset form</a>
+            </div>
+        </section>
+    </form>
+
+    <div class="footer-note">
+        Built as an educational customer segmentation and campaign response prediction project.
+    </div>
+</main>
+</body>
+</html>
